@@ -1,0 +1,6 @@
+[client]
+# скрыть служебные кнопки (Deploy и меню разработчика) в демо
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

@@ -83,6 +83,7 @@ KK_NEG_WORD = re.compile(
 
 CLAUSE_DELIM = re.compile(r"[.!?;:\n]")
 SENTENCE_DELIM = re.compile(r"[.!?\n]")
+SUBCLAUSE_DELIM = re.compile(r"[.!?;:\n]|,\s")  # «14,9 млн» не режется: после запятой нет пробела
 _STRIP = " \t\r\n,.;:!?-–—«»\"'()"
 
 
@@ -137,8 +138,23 @@ def _trim(text: str, a: int, b: int) -> tuple[int, int]:
     return a, b
 
 
-def _quote_span(text: str, start: int, end: int, max_len: int = 200) -> tuple[int, int]:
+def _quote_span(text: str, start: int, end: int, flag: Optional[str] = None,
+                max_len: int = 200) -> tuple[int, int]:
+    """Границы цитаты: часть предложения до запятой, в которой стоит совпадение.
+
+    Узкая цитата даёт каждому признаку своё доказательство («бронь жасау
+    300 000 теңге», а не всё предложение). Если часть слишком короткая или
+    для брони в ней нет суммы/слов об оплате, берётся вся клауза, чтобы
+    цитата сама по себе подтверждала признак.
+    """
     a, b = _bounds(text, start, end, CLAUSE_DELIM)
+    sa, sb = _bounds(text, start, end, SUBCLAUSE_DELIM)
+    sub_low = lower_same_len(text[sa:sb])
+    use_sub = len(sub_low.strip(_STRIP)) >= 12
+    if use_sub and flag == "early_booking":
+        use_sub = bool(BOOKING_ALWAYS_PAID.search(sub_low) or PAYMENT_CONTEXT.search(sub_low))
+    if use_sub:
+        a, b = max(a, sa), min(b, sb)
     if b - a > max_len:  # слишком длинная клауза: окно вокруг совпадения по словам
         a = max(a, start - 60)
         b = min(b, end + 60)
@@ -187,7 +203,7 @@ def extract_flags(text: str, naive: bool = False) -> list[TextFlag]:
                     if flag == "direct_installment":
                         if BANK_CONTEXT.search(clause) and not NO_BANK.search(clause):
                             continue
-                qa, qb = _quote_span(text, s, e)
+                qa, qb = _quote_span(text, s, e, flag)
                 if flag not in found:
                     found[flag] = TextFlag(flag, text[qa:qb], qa, qb,
                                            source="baseline" if naive else "rules")

@@ -45,9 +45,9 @@ def rows(listings: list[Listing], preds: list[Prediction], day: Optional[date] =
             "Признаки": ", ".join(p.flags),
             "Цитаты": "\n".join(quotes),
             "Реестр / расчёт": "\n".join(reg + calc + lookup),
-            "Цена, ₸": l.price_kzt or "",
+            "Цена, ₸": l.price_kzt,  # None, а не "": колонка должна быть числовой
             "Тип цены": p.price_kind,
-            "Площадь, м²": l.area_m2 or "",
+            "Площадь, м²": l.area_m2,
             "Текст": l.text,
             "Совет": p.advice_ru,
         })

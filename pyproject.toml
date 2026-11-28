@@ -16,7 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
-ui = ["streamlit>=1.35"]
+ui = ["streamlit>=1.67"]
 
 [project.scripts]
 adal = "adal.cli:main"

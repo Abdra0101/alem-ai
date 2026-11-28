@@ -38,14 +38,14 @@ UI = {
         "text": "Текст объявления", "date": "Дата объявления", "price": "Сумма в карточке, ₸",
         "area": "Площадь, м²", "addr": "Адрес (если есть)", "district": "Микрорайон (district_id)",
         "check": "Проверить", "result": "Результат", "why": "Почему", "advice": "Что спросить у продавца",
-        "obj": "Объект", "none": "не определён",
+        "obj": "Объект", "none": "не определён", "checked": "Что проверено",
     },
     "kk": {
         "title": "Adal Baspana: жаңа үй туралы хабарландыруды тексеру",
         "text": "Хабарландыру мәтіні", "date": "Хабарландыру күні", "price": "Карточкадағы сома, ₸",
         "area": "Ауданы, м²", "addr": "Мекенжай (бар болса)", "district": "Шағын аудан (district_id)",
         "check": "Тексеру", "result": "Нәтиже", "why": "Неге", "advice": "Сатушыдан не сұрау керек",
-        "obj": "Нысан", "none": "анықталмады",
+        "obj": "Нысан", "none": "анықталмады", "checked": "Не тексерілді",
     },
 }
 RISK_KK = {"red": "қызыл", "yellow": "сары", "insufficient_data": "деректер жеткіліксіз",
@@ -57,6 +57,43 @@ RISK_COLOR = {"red": "#dc3545", "yellow": "#e0a800", "insufficient_data": "#6c75
 @st.cache_resource
 def checker() -> Checker:
     return Checker(io.load_registry(REGISTRY), io.load_prices(PRICES), mode="rules")
+
+
+def _num(x: float) -> str:
+    return f"{x:,.0f}".replace(",", " ")
+
+
+def object_name(complex_id: str | None, lang: str) -> str:
+    if not complex_id:
+        return UI[lang]["none"]
+    for e in checker().index.entries:
+        if e.complex_id == complex_id:
+            r = e.records[-1]
+            block = f", корпус {r.block}" if r.block else ""
+            return f"{r.project_name}{block} ({complex_id})"
+    return complex_id
+
+
+def evidence_lines(p, lang: str) -> list[str]:
+    """Доказательства из реестра, поиска и расчёта в читаемом виде."""
+    out = []
+    for e in p.evidence:
+        if e.type == "registry":
+            out.append(
+                f"Реестр: {e.complex_id}, {e.field} = {e.value}, запись с {e.valid_from}, источник: {e.source_ref}"
+                if lang == "ru" else
+                f"Тізілім: {e.complex_id}, {e.field} = {e.value}, жазба {e.valid_from} бастап, дереккөз: {e.source_ref}")
+        elif e.type == "lookup":
+            q = "; ".join(f"{k}: {', '.join(v) if isinstance(v, list) else v}" for k, v in e.query.items())
+            out.append(f"Поиск в реестре на {e.registry_date} ({q}): совпадений нет" if lang == "ru" else
+                       f"{e.registry_date} күнгі тізілімнен іздеу ({q}): сәйкестік жоқ")
+        elif e.type == "calculation":
+            price, thr, med = _num(e.price_per_m2), _num(e.threshold_kzt_m2), _num(e.median_kzt_m2)
+            out.append(
+                f"Цена {price} ₸/м² ниже порога {thr} ₸/м² (75% медианы {med}, {e.district_id}, {e.month})"
+                if lang == "ru" else
+                f"1 м² бағасы {price} ₸, шектен төмен: {thr} ₸ (медиананың 75%, {med}, {e.district_id}, {e.month})")
+    return out
 
 
 def highlight(text: str, quotes: list[str]) -> str:
@@ -99,14 +136,15 @@ def buyer_tab() -> None:
     st.markdown(
         f"<div style='padding:12px;border-radius:8px;background:{RISK_COLOR[p.risk]};color:white;"
         f"font-weight:600'>{t['result']}: {html.escape(label)}</div>", unsafe_allow_html=True)
-    st.write(f"**{t['obj']}:** {p.complex_id or t['none']} ({p.match_status})")
+    st.write(f"**{t['obj']}:** {object_name(p.complex_id, lang)}")
     st.markdown(f"**{t['advice']}**")
     st.write(p.advice_ru if lang == "ru" else p.advice_kk)
     st.markdown(f"**{t['why']}**")
     st.markdown(highlight(text, [e.quote for e in p.evidence if e.type == "text"]), unsafe_allow_html=True)
-    for e in p.evidence:
-        if e.type != "text":
-            st.json(e.model_dump(mode="json"), expanded=False)
+    lines = evidence_lines(p, lang)
+    if lines:
+        st.markdown(f"**{t['checked']}**")
+        st.markdown("\n".join(f"- {html.escape(s)}" for s in lines))
 
 
 def specialist_tab() -> None:
@@ -123,7 +161,7 @@ def specialist_tab() -> None:
     risks = st.multiselect("Риск", list(RISK_RU.values()), default=list(RISK_RU.values()))
     data = [r for r in data if r["Риск"] in risks]
     st.dataframe([{k: v for k, v in r.items() if k not in ("risk", "Текст", "Совет")} for r in data],
-                 use_container_width=True, hide_index=True)
+                 width="stretch", hide_index=True)
     buf = _io.BytesIO()
     write_xlsx(listings, preds, buf, day)
     st.download_button("Скачать Excel", buf.getvalue(), file_name=f"adal_{day or 'all'}.xlsx",

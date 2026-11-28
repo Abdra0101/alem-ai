@@ -41,6 +41,20 @@ def test_quotes_are_exact_substrings():
         assert text[f.start:f.end] == f.quote
 
 
+def test_quotes_are_narrow_per_flag():
+    text = ("«Демо Шамшырақ» ТК, пәтерлер сатылады! Алдын ала сату-сатып алу шарты бойынша "
+            "рәсімдейміз, бронь жасау 300 000 теңге.")
+    q = {f.flag: f.quote for f in extract_flags(text)}
+    assert q["preliminary_contract"] == "Алдын ала сату-сатып алу шарты бойынша рәсімдейміз"
+    assert q["early_booking"] == "бронь жасау 300 000 теңге"
+    q = {f.flag: f.quote for f in extract_flags("Вторая башня, внесите бронь 100 000 тг, квартиры разбирают!")}
+    assert q["early_booking"] == "внесите бронь 100 000 тг"
+    # короткая часть без суммы: цитата расширяется до клаузы, чтобы подтверждать платёж
+    assert [f.quote for f in extract_flags("Бронь, всего 100 000 тг")] == ["Бронь, всего 100 000 тг"]
+    # запятая внутри числа не режет цитату
+    assert [f.quote for f in extract_flags("Задаток 14,9 тыс тг")] == ["Задаток 14,9 тыс тг"]
+
+
 def test_naive_baseline_ignores_negation():
     assert {f.flag for f in extract_flags("Мы не принимаем бронь", naive=True)} == {"early_booking"}
 
