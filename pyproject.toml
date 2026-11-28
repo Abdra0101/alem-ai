@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adal-baspana"
+version = "0.1.0"
+description = "Adal Baspana: предварительная проверка объявлений о продаже квартир в новостройках"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.6,<3",
+    "rapidfuzz>=3.6,<4",
+    "openpyxl>=3.1,<4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+ui = ["streamlit>=1.35"]
+
+[project.scripts]
+adal = "adal.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["adal*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

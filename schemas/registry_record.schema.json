@@ -1,0 +1,106 @@
+{
+  "additionalProperties": true,
+  "description": "Строка registry.csv: один корпус/очередь за один период действия.",
+  "properties": {
+    "complex_id": {
+      "title": "Complex Id",
+      "type": "string"
+    },
+    "project_name": {
+      "title": "Project Name",
+      "type": "string"
+    },
+    "name_variants": {
+      "default": "",
+      "title": "Name Variants",
+      "type": "string"
+    },
+    "block": {
+      "default": "",
+      "title": "Block",
+      "type": "string"
+    },
+    "address": {
+      "default": "",
+      "title": "Address",
+      "type": "string"
+    },
+    "land_plot": {
+      "default": "",
+      "title": "Land Plot",
+      "type": "string"
+    },
+    "district_id": {
+      "default": "",
+      "title": "District Id",
+      "type": "string"
+    },
+    "developer": {
+      "default": "",
+      "title": "Developer",
+      "type": "string"
+    },
+    "developer_bin": {
+      "default": "",
+      "title": "Developer Bin",
+      "type": "string"
+    },
+    "construction_status": {
+      "default": "unknown",
+      "enum": [
+        "building",
+        "problem",
+        "completed",
+        "unknown"
+      ],
+      "title": "Construction Status",
+      "type": "string"
+    },
+    "basis_status": {
+      "default": "unknown",
+      "enum": [
+        "permit",
+        "guarantee",
+        "confirmed_absent",
+        "unknown"
+      ],
+      "title": "Basis Status",
+      "type": "string"
+    },
+    "valid_from": {
+      "format": "date",
+      "title": "Valid From",
+      "type": "string"
+    },
+    "valid_to": {
+      "anyOf": [
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Valid To"
+    },
+    "source_ref": {
+      "title": "Source Ref",
+      "type": "string"
+    },
+    "document_ref": {
+      "default": "",
+      "title": "Document Ref",
+      "type": "string"
+    }
+  },
+  "required": [
+    "complex_id",
+    "project_name",
+    "valid_from",
+    "source_ref"
+  ],
+  "title": "RegistryRecord",
+  "type": "object"
+}

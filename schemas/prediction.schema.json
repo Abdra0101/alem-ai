@@ -1,0 +1,340 @@
+{
+  "$defs": {
+    "CalculationEvidence": {
+      "properties": {
+        "flag": {
+          "enum": [
+            "no_permit",
+            "unknown_object",
+            "preliminary_contract",
+            "early_booking",
+            "direct_installment",
+            "share_scheme",
+            "developer_mismatch",
+            "price_anomaly",
+            "completed"
+          ],
+          "title": "Flag",
+          "type": "string"
+        },
+        "type": {
+          "const": "calculation",
+          "default": "calculation",
+          "title": "Type",
+          "type": "string"
+        },
+        "price_kzt": {
+          "title": "Price Kzt",
+          "type": "number"
+        },
+        "area_m2": {
+          "title": "Area M2",
+          "type": "number"
+        },
+        "price_per_m2": {
+          "title": "Price Per M2",
+          "type": "number"
+        },
+        "median_kzt_m2": {
+          "title": "Median Kzt M2",
+          "type": "number"
+        },
+        "threshold_kzt_m2": {
+          "title": "Threshold Kzt M2",
+          "type": "number"
+        },
+        "district_id": {
+          "title": "District Id",
+          "type": "string"
+        },
+        "month": {
+          "title": "Month",
+          "type": "string"
+        }
+      },
+      "required": [
+        "flag",
+        "price_kzt",
+        "area_m2",
+        "price_per_m2",
+        "median_kzt_m2",
+        "threshold_kzt_m2",
+        "district_id",
+        "month"
+      ],
+      "title": "CalculationEvidence",
+      "type": "object"
+    },
+    "LookupEvidence": {
+      "properties": {
+        "flag": {
+          "enum": [
+            "no_permit",
+            "unknown_object",
+            "preliminary_contract",
+            "early_booking",
+            "direct_installment",
+            "share_scheme",
+            "developer_mismatch",
+            "price_anomaly",
+            "completed"
+          ],
+          "title": "Flag",
+          "type": "string"
+        },
+        "type": {
+          "const": "lookup",
+          "default": "lookup",
+          "title": "Type",
+          "type": "string"
+        },
+        "query": {
+          "additionalProperties": true,
+          "title": "Query",
+          "type": "object"
+        },
+        "match_status": {
+          "enum": [
+            "matched",
+            "not_found",
+            "insufficient_data"
+          ],
+          "title": "Match Status",
+          "type": "string"
+        },
+        "registry_date": {
+          "title": "Registry Date",
+          "type": "string"
+        }
+      },
+      "required": [
+        "flag",
+        "query",
+        "match_status",
+        "registry_date"
+      ],
+      "title": "LookupEvidence",
+      "type": "object"
+    },
+    "RegistryEvidence": {
+      "properties": {
+        "flag": {
+          "enum": [
+            "no_permit",
+            "unknown_object",
+            "preliminary_contract",
+            "early_booking",
+            "direct_installment",
+            "share_scheme",
+            "developer_mismatch",
+            "price_anomaly",
+            "completed"
+          ],
+          "title": "Flag",
+          "type": "string"
+        },
+        "type": {
+          "const": "registry",
+          "default": "registry",
+          "title": "Type",
+          "type": "string"
+        },
+        "complex_id": {
+          "title": "Complex Id",
+          "type": "string"
+        },
+        "source_ref": {
+          "title": "Source Ref",
+          "type": "string"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "valid_from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid From"
+        }
+      },
+      "required": [
+        "flag",
+        "complex_id",
+        "source_ref",
+        "field",
+        "value"
+      ],
+      "title": "RegistryEvidence",
+      "type": "object"
+    },
+    "TextEvidence": {
+      "properties": {
+        "flag": {
+          "enum": [
+            "no_permit",
+            "unknown_object",
+            "preliminary_contract",
+            "early_booking",
+            "direct_installment",
+            "share_scheme",
+            "developer_mismatch",
+            "price_anomaly",
+            "completed"
+          ],
+          "title": "Flag",
+          "type": "string"
+        },
+        "type": {
+          "const": "text",
+          "default": "text",
+          "title": "Type",
+          "type": "string"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "flag",
+        "quote"
+      ],
+      "title": "TextEvidence",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "listing_id": {
+      "title": "Listing Id",
+      "type": "string"
+    },
+    "complex_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Complex Id"
+    },
+    "match_status": {
+      "enum": [
+        "matched",
+        "not_found",
+        "insufficient_data"
+      ],
+      "title": "Match Status",
+      "type": "string"
+    },
+    "match_confidence": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Match Confidence",
+      "type": "number"
+    },
+    "construction_scope": {
+      "enum": [
+        "pre_completion",
+        "completed",
+        "unknown"
+      ],
+      "title": "Construction Scope",
+      "type": "string"
+    },
+    "price_kind": {
+      "enum": [
+        "full",
+        "deposit",
+        "monthly",
+        "unknown"
+      ],
+      "title": "Price Kind",
+      "type": "string"
+    },
+    "flags": {
+      "items": {
+        "enum": [
+          "no_permit",
+          "unknown_object",
+          "preliminary_contract",
+          "early_booking",
+          "direct_installment",
+          "share_scheme",
+          "developer_mismatch",
+          "price_anomaly",
+          "completed"
+        ],
+        "type": "string"
+      },
+      "title": "Flags",
+      "type": "array"
+    },
+    "risk": {
+      "enum": [
+        "red",
+        "yellow",
+        "insufficient_data",
+        "green",
+        "not_applicable"
+      ],
+      "title": "Risk",
+      "type": "string"
+    },
+    "evidence": {
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/TextEvidence"
+          },
+          {
+            "$ref": "#/$defs/RegistryEvidence"
+          },
+          {
+            "$ref": "#/$defs/LookupEvidence"
+          },
+          {
+            "$ref": "#/$defs/CalculationEvidence"
+          }
+        ]
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "advice_ru": {
+      "title": "Advice Ru",
+      "type": "string"
+    },
+    "advice_kk": {
+      "title": "Advice Kk",
+      "type": "string"
+    }
+  },
+  "required": [
+    "listing_id",
+    "complex_id",
+    "match_status",
+    "match_confidence",
+    "construction_scope",
+    "price_kind",
+    "flags",
+    "risk",
+    "evidence",
+    "advice_ru",
+    "advice_kk"
+  ],
+  "title": "Prediction",
+  "type": "object"
+}

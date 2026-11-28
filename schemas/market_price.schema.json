@@ -1,0 +1,47 @@
+{
+  "additionalProperties": true,
+  "description": "Строка market_prices.csv.\n\nСоглашение: строка с month = M хранит медиану цены за м² по\nнаблюдениям за 12 полных месяцев, предшествующих M (см. README).",
+  "properties": {
+    "district_id": {
+      "title": "District Id",
+      "type": "string"
+    },
+    "month": {
+      "title": "Month",
+      "type": "string"
+    },
+    "median_kzt_m2": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Median Kzt M2"
+    },
+    "period": {
+      "default": "",
+      "title": "Period",
+      "type": "string"
+    },
+    "n_obs": {
+      "default": 0,
+      "title": "N Obs",
+      "type": "integer"
+    },
+    "source": {
+      "default": "",
+      "title": "Source",
+      "type": "string"
+    }
+  },
+  "required": [
+    "district_id",
+    "month"
+  ],
+  "title": "MarketPrice",
+  "type": "object"
+}

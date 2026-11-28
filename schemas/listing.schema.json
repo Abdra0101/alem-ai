@@ -1,0 +1,205 @@
+{
+  "$defs": {
+    "Labels": {
+      "additionalProperties": true,
+      "description": "Эталонная разметка объявления (только в train/val, предиктор её не читает).",
+      "properties": {
+        "match_status": {
+          "enum": [
+            "matched",
+            "not_found",
+            "insufficient_data"
+          ],
+          "title": "Match Status",
+          "type": "string"
+        },
+        "complex_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Complex Id"
+        },
+        "flags": {
+          "items": {
+            "enum": [
+              "no_permit",
+              "unknown_object",
+              "preliminary_contract",
+              "early_booking",
+              "direct_installment",
+              "share_scheme",
+              "developer_mismatch",
+              "price_anomaly",
+              "completed"
+            ],
+            "type": "string"
+          },
+          "title": "Flags",
+          "type": "array"
+        },
+        "risk": {
+          "enum": [
+            "red",
+            "yellow",
+            "insufficient_data",
+            "green",
+            "not_applicable"
+          ],
+          "title": "Risk",
+          "type": "string"
+        },
+        "price_kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "full",
+                "deposit",
+                "monthly",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Price Kind"
+        },
+        "lang": {
+          "default": "ru",
+          "enum": [
+            "ru",
+            "kk",
+            "mixed"
+          ],
+          "title": "Lang",
+          "type": "string"
+        },
+        "annotator": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Annotator"
+        },
+        "comment": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Comment"
+        }
+      },
+      "required": [
+        "match_status",
+        "risk"
+      ],
+      "title": "Labels",
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "properties": {
+    "listing_id": {
+      "title": "Listing Id",
+      "type": "string"
+    },
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "date": {
+      "format": "date",
+      "title": "Date",
+      "type": "string"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    },
+    "price_kzt": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Price Kzt"
+    },
+    "area_m2": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Area M2"
+    },
+    "address_raw": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Address Raw"
+    },
+    "district_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "District Id"
+    },
+    "labels": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Labels"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "listing_id",
+    "source",
+    "date",
+    "text"
+  ],
+  "title": "Listing",
+  "type": "object"
+}
